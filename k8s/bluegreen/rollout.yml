@@ -1,0 +1,46 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: tareas-bluegreen
+  labels:
+    app: tareas-bluegreen
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: tareas-bluegreen
+  template:
+    metadata:
+      labels:
+        app: tareas-bluegreen
+    spec:
+      containers:
+        - name: tareas-app
+          image: mathiasvera12/tareas-app:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 5000
+              protocol: TCP
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+  strategy:
+    blueGreen:
+      activeService: tareas-bluegreen-active
+      previewService: tareas-bluegreen-preview
+      autoPromotionEnabled: false
+      scaleDownDelaySeconds: 120

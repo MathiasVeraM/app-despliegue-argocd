@@ -1,0 +1,65 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: tareas-canary
+  labels:
+    app: tareas-canary
+spec:
+  replicas: 5
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: tareas-canary
+  template:
+    metadata:
+      labels:
+        app: tareas-canary
+    spec:
+      containers:
+        - name: tareas-app
+          image: mathiasvera12/tareas-app:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 5000
+              protocol: TCP
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+  strategy:
+    canary:
+      maxSurge: 1
+      maxUnavailable: 0
+      steps:
+        - setWeight: 20
+        - pause:
+            duration: 2m
+        - pause: {}
+        - setWeight: 40
+        - pause:
+            duration: 2m
+        - pause: {}
+        - setWeight: 60
+        - pause:
+            duration: 2m
+        - pause: {}
+        - setWeight: 80
+        - pause:
+            duration: 2m
+        - pause: {}
+        - setWeight: 100
+        - pause:
+            duration: 2m
+        - pause: {}
