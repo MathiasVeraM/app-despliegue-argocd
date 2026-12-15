@@ -11,6 +11,7 @@ def test_create_list_get_and_update_task():
         "title": "Preparar entrega",
         "description": "Revisar el README",
         "completed": False,
+        "due_date": None,
     }
     assert store.list_tasks() == [created]
     assert store.get_task(1) == created
@@ -21,7 +22,26 @@ def test_create_list_get_and_update_task():
         "title": "Entregar",
         "description": "Subir cambios",
         "completed": False,
+        "due_date": None,
     }
+
+def test_create_and_update_due_date():
+    created = store.create_task("Entregar proyecto", due_date="2026-12-20")
+    assert created["due_date"] == "2026-12-20"
+
+    updated = store.update_task(
+        created["id"], "Entregar proyecto", due_date="2026-12-21"
+    )
+    assert updated["due_date"] == "2026-12-21"
+
+    cleared = store.update_task(created["id"], "Entregar proyecto")
+    assert cleared["due_date"] is None
+
+
+@pytest.mark.parametrize("due_date", ["2026-02-30", "20-12-2026", "20261220"])
+def test_rejects_invalid_due_date(due_date):
+    with pytest.raises(ValueError, match="fecha de vencimiento no es válida"):
+        store.create_task("Tarea", due_date=due_date)
 
 
 def test_toggle_delete_and_missing_ids():

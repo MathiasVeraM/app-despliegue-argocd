@@ -1,3 +1,4 @@
+from datetime import date
 from threading import Lock
 from typing import TypedDict
 
@@ -7,6 +8,7 @@ class Task(TypedDict):
     title: str
     description: str
     completed: bool
+    due_date: str | None
 
 
 _tasks: dict[int, Task] = {}
@@ -21,6 +23,22 @@ def reset_store() -> None:
         _next_id = 1
 
 
+def _normalize_due_date(due_date: str) -> str | None:
+    clean_due_date = due_date.strip()
+    if not clean_due_date:
+        return None
+
+    try:
+        parsed_date = date.fromisoformat(clean_due_date)
+    except ValueError as error:
+        raise ValueError("La fecha de vencimiento no es válida.") from error
+
+    if parsed_date.isoformat() != clean_due_date:
+        raise ValueError("La fecha de vencimiento no es válida.")
+
+    return parsed_date.isoformat()
+
+
 def list_tasks() -> list[Task]:
     with _lock:
         return [task.copy() for task in _tasks.values()]
@@ -32,10 +50,13 @@ def get_task(task_id: int) -> Task | None:
         return task.copy() if task else None
 
 
-def create_task(title: str, description: str = "") -> Task:
+def create_task(
+    title: str, description: str = "", due_date: str = ""
+) -> Task:
     clean_title = title.strip()
     if not clean_title:
         raise ValueError("El título no puede estar vacío.")
+    clean_due_date = _normalize_due_date(due_date)
 
     global _next_id
     with _lock:
@@ -44,16 +65,20 @@ def create_task(title: str, description: str = "") -> Task:
             "title": clean_title,
             "description": description.strip(),
             "completed": False,
+            "due_date": clean_due_date,
         }
         _tasks[_next_id] = task
         _next_id += 1
         return task.copy()
 
 
-def update_task(task_id: int, title: str, description: str = "") -> Task | None:
+def update_task(
+    task_id: int, title: str, description: str = "", due_date: str = ""
+) -> Task | None:
     clean_title = title.strip()
     if not clean_title:
         raise ValueError("El título no puede estar vacío.")
+    clean_due_date = _normalize_due_date(due_date)
 
     with _lock:
         task = _tasks.get(task_id)
@@ -61,6 +86,7 @@ def update_task(task_id: int, title: str, description: str = "") -> Task | None:
             return None
         task["title"] = clean_title
         task["description"] = description.strip()
+        task["due_date"] = clean_due_date
         return task.copy()
 
 

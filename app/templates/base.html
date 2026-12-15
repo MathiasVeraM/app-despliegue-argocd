@@ -8,7 +8,13 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="{{ url_for('main.index') }}">Gestor de tareas</a>
+    <div class="header-inner">
+      <a class="brand" href="{{ url_for('main.index') }}">
+        <span class="brand-mark" aria-hidden="true">✓</span>
+        <span>Gestor de tareas</span>
+      </a>
+      <span class="header-label">PLANIFICA · ORGANIZA · AVANZA</span>
+    </div>
   </header>
   <main class="container">
     {% with messages = get_flashed_messages(with_categories=true) %}
@@ -23,7 +29,9 @@
     {% block content %}{% endblock %}
   </main>
   <footer class="site-footer">
-    Atendido por el Pod/host: <strong>{{ hostname }}</strong>
+    <span>Versión <strong>{{ config["APP_VERSION"] }}</strong></span>
+    <span class="footer-divider" aria-hidden="true">·</span>
+    <span>Atendido por <strong>{{ hostname }}</strong></span>
   </footer>
 </body>
 </html>

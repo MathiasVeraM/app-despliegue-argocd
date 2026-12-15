@@ -3,43 +3,126 @@
 {% block title %}Tareas | Gestor de tareas{% endblock %}
 
 {% block content %}
-  <div class="page-heading">
+  <section class="welcome-panel">
     <div>
-      <h1>Mis tareas</h1>
-      <p>Organiza tus tareas pendientes.</p>
+      <span class="eyebrow">TU ESPACIO DE ORGANIZACIÓN</span>
+      <h1>Un paso a la vez.</h1>
+      <p>Ordena tus pendientes y mantén tus fechas importantes a la vista.</p>
     </div>
-    <a class="button" href="{{ url_for('main.create') }}">Nueva tarea</a>
-  </div>
+    <a class="button button-light" href="{{ url_for('main.create') }}">＋ Nueva tarea</a>
+    <span class="welcome-decoration" aria-hidden="true">✦</span>
+  </section>
 
-  {% if tasks %}
-    <ul class="task-list">
-      {% for task in tasks %}
-        <li class="task-card {% if task.completed %}is-complete{% endif %}">
-          <div class="task-content">
-            <h2>{{ task.title }}</h2>
-            {% if task.description %}
-              <p>{{ task.description }}</p>
-            {% endif %}
-            <span class="status">
-              {{ "Completada" if task.completed else "Pendiente" }}
-            </span>
-          </div>
-          <div class="task-actions">
-            <form method="post" action="{{ url_for('main.toggle', task_id=task.id) }}">
-              <button class="button secondary" type="submit">
-                {{ "Marcar pendiente" if task.completed else "Completar" }}
-              </button>
-            </form>
-            <a class="button secondary" href="{{ url_for('main.edit', task_id=task.id) }}">Editar</a>
-            <form method="post" action="{{ url_for('main.delete', task_id=task.id) }}"
-                  onsubmit="return confirm('¿Eliminar esta tarea?');">
-              <button class="button danger" type="submit">Eliminar</button>
-            </form>
-          </div>
-        </li>
-      {% endfor %}
-    </ul>
-  {% else %}
-    <p class="empty-state">Todavía no hay tareas. ¡Crea la primera!</p>
-  {% endif %}
+  <section class="summary-grid" aria-label="Resumen de tareas">
+    <article class="summary-card">
+      <span class="summary-icon icon-lilac" aria-hidden="true">◷</span>
+      <div><span class="summary-label">Pendientes</span><strong>{{ pending_count }}</strong></div>
+    </article>
+    <article class="summary-card">
+      <span class="summary-icon icon-blue" aria-hidden="true">▦</span>
+      <div><span class="summary-label">Vencen hoy</span><strong>{{ due_today_count }}</strong></div>
+    </article>
+    <article class="summary-card">
+      <span class="summary-icon icon-orange" aria-hidden="true">!</span>
+      <div><span class="summary-label">Atrasadas</span><strong>{{ overdue_count }}</strong></div>
+    </article>
+    <article class="summary-card">
+      <span class="summary-icon icon-green" aria-hidden="true">↗</span>
+      <div><span class="summary-label">Próximos 7 días</span><strong>{{ upcoming_count }}</strong></div>
+    </article>
+  </section>
+
+  <div class="dashboard-grid">
+    <section class="tasks-panel">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">TU LISTA</span>
+          <h2>Mis tareas</h2>
+        </div>
+        <span class="task-count">{{ tasks|length }} en total</span>
+      </div>
+
+      {% if tasks %}
+        <ul class="task-list">
+          {% for task in tasks %}
+            <li class="task-card {% if task.completed %}is-complete{% endif %}">
+              <div class="task-content">
+                <div class="task-title-row">
+                  <span class="task-check" aria-hidden="true">{% if task.completed %}✓{% endif %}</span>
+                  <h3>{{ task.title }}</h3>
+                </div>
+                {% if task.description %}
+                  <p class="task-description">{{ task.description }}</p>
+                {% endif %}
+                <div class="task-meta">
+                  <span class="status {{ 'status-complete' if task.completed else 'status-pending' }}">
+                    {{ "Completada" if task.completed else "Pendiente" }}
+                  </span>
+                  {% if task.due_date %}
+                    <span class="due-date {% if not task.completed and task.due_date < today %}due-overdue{% elif task.due_date == today and not task.completed %}due-today{% endif %}">
+                      <span aria-hidden="true">◷</span>
+                      <time datetime="{{ task.due_date }}">{{ task.due_date }}</time>
+                      {% if not task.completed and task.due_date < today %}· Vencida{% elif task.due_date == today and not task.completed %}· Hoy{% endif %}
+                    </span>
+                  {% endif %}
+                </div>
+              </div>
+              <div class="task-actions">
+                <form method="post" action="{{ url_for('main.toggle', task_id=task.id) }}">
+                  <button class="icon-button" type="submit" aria-label="{{ 'Marcar pendiente' if task.completed else 'Completar tarea' }}" title="{{ 'Marcar pendiente' if task.completed else 'Completar tarea' }}">
+                    {{ "↺" if task.completed else "✓" }}
+                  </button>
+                </form>
+                <a class="icon-button" href="{{ url_for('main.edit', task_id=task.id) }}" aria-label="Editar tarea" title="Editar tarea">✎</a>
+                <form method="post" action="{{ url_for('main.delete', task_id=task.id) }}"
+                      onsubmit="return confirm('¿Eliminar esta tarea?');">
+                  <button class="icon-button icon-delete" type="submit" aria-label="Eliminar tarea" title="Eliminar tarea">×</button>
+                </form>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="empty-state">
+          <span class="empty-icon" aria-hidden="true">✦</span>
+          <h3>Tu lista empieza aquí</h3>
+          <p>Todavía no hay tareas. Agrega la primera y, si quieres, asígnale una fecha para verla en el calendario.</p>
+          <a class="button" href="{{ url_for('main.create') }}">Crear mi primera tarea</a>
+        </div>
+      {% endif %}
+    </section>
+
+    <aside class="calendar-panel">
+      <div class="calendar-title">
+        <span class="eyebrow">PLANIFICACIÓN</span>
+        <h2>{{ month_label }}</h2>
+      </div>
+      <div class="calendar-grid" role="grid" aria-label="Calendario de vencimientos para {{ month_label }}">
+        {% for weekday in weekday_names %}
+          <span class="weekday" role="columnheader">{{ weekday }}</span>
+        {% endfor %}
+        {% for week in calendar_weeks %}
+          {% for cell in week %}
+            <div class="calendar-day {% if not cell.is_current_month %}outside-month{% endif %} {% if cell.is_today %}is-today{% endif %} {% if cell.tasks %}has-events{% endif %}"
+                 role="gridcell" {% if cell.is_today %}aria-current="date"{% endif %}>
+              <span class="day-number">{{ cell.date.day }}</span>
+              {% if cell.tasks %}
+                <span class="event-count" title="{{ cell.tasks|length }} tarea(s)">{{ cell.tasks|length }}</span>
+                <ul class="calendar-events">
+                  {% for task in cell.tasks[:2] %}
+                    <li title="{{ task.title }}">{{ task.title }}</li>
+                  {% endfor %}
+                  {% if cell.tasks|length > 2 %}
+                    <li class="more-events">+{{ cell.tasks|length - 2 }} más</li>
+                  {% endif %}
+                </ul>
+              {% endif %}
+            </div>
+          {% endfor %}
+        {% endfor %}
+      </div>
+      <p class="calendar-note"><span class="event-dot" aria-hidden="true"></span> Fechas de vencimiento</p>
+      <a class="calendar-action" href="{{ url_for('main.create') }}">＋ Agregar una tarea</a>
+    </aside>
+  </div>
 {% endblock %}

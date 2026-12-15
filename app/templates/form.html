@@ -3,17 +3,28 @@
 {% block title %}{{ heading }} | Gestor de tareas{% endblock %}
 
 {% block content %}
-  <h1>{{ heading }}</h1>
-  <form class="task-form" method="post" action="{{ action }}">
-    <label for="title">Título</label>
-    <input id="title" name="title" type="text" value="{{ title }}" required autofocus>
-
-    <label for="description">Descripción</label>
-    <textarea id="description" name="description" rows="5">{{ description }}</textarea>
-
-    <div class="form-actions">
-      <button class="button" type="submit">Guardar</button>
-      <a class="button secondary" href="{{ url_for('main.index') }}">Cancelar</a>
+  <section class="form-shell">
+    <a class="back-link" href="{{ url_for('main.index') }}">← Volver a mis tareas</a>
+    <div class="form-heading">
+      <span class="eyebrow">DETALLES DE LA TAREA</span>
+      <h1>{{ heading }}</h1>
+      <p>Define qué tienes que hacer y cuándo quieres terminarlo.</p>
     </div>
-  </form>
+    <form class="task-form" method="post" action="{{ action }}">
+      <label for="title">Título</label>
+      <input id="title" name="title" type="text" value="{{ title }}" maxlength="160" required autofocus>
+
+      <label for="description">Descripción <span class="optional-label">· opcional</span></label>
+      <textarea id="description" name="description" rows="5" maxlength="2000">{{ description }}</textarea>
+
+      <label for="due_date">Fecha de vencimiento <span class="optional-label">· opcional</span></label>
+      <input id="due_date" name="due_date" type="date" value="{{ due_date }}">
+      <p class="field-hint">La fecha aparecerá en el calendario de tareas.</p>
+
+      <div class="form-actions">
+        <button class="button" type="submit">Guardar tarea</button>
+        <a class="button secondary" href="{{ url_for('main.index') }}">Cancelar</a>
+      </div>
+    </form>
+  </section>
 {% endblock %}
