@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: tareas-app
-          image: mathiasvera12/tareas-app:2.0.0
+          image: mathiasvera12/tareas-app:3.0.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

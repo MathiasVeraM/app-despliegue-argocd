@@ -32,7 +32,8 @@ def test_create_task_with_due_date_and_version(client):
     assert response.status_code == 200
     assert due_date.encode() in response.data
     assert "Versión".encode() in response.data
-    assert b"2.0.0" in response.data
+    assert b"3.0.0" in response.data
+    assert b"NOVEDAD" in response.data
     assert b"Calendario de vencimientos" in response.data
 
 

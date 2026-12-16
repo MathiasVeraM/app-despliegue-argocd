@@ -1,6 +1,6 @@
 # Gestor de tareas
 
-Mini aplicación CRUD con Flask para practicar despliegues progresivos en Kubernetes con Argo Rollouts. Permite asignar fechas de vencimiento y consultarlas en un calendario mensual; el pie de página muestra la versión y el hostname que atendió la solicitud. Las tareas se guardan únicamente en memoria del proceso; por eso se pierden al reiniciar el Pod y no se comparten entre Pods. Gunicorn usa un worker con varios threads para mantener un almacenamiento compartido dentro de cada Pod.
+Mini aplicación CRUD con Flask para practicar despliegues progresivos en Kubernetes con Argo Rollouts. Permite asignar fechas de vencimiento y consultarlas en un calendario mensual; la portada destaca la versión 3 y el pie de página muestra la versión y el hostname que atendió la solicitud. Las tareas se guardan únicamente en memoria del proceso; por eso se pierden al reiniciar el Pod y no se comparten entre Pods. Gunicorn usa un worker con varios threads para mantener un almacenamiento compartido dentro de cada Pod.
 
 ## Ejecutar localmente en Windows (PowerShell)
 
@@ -30,12 +30,12 @@ pytest
 
 ## Docker y Docker Hub
 
-Reemplaza `tu-usuario-dockerhub` por tu nombre de usuario de Docker Hub. La etiqueta de versión explícita para esta entrega es `2.0.0`.
+Reemplaza `tu-usuario-dockerhub` por tu nombre de usuario de Docker Hub. La etiqueta de versión explícita para esta entrega es `3.0.0`.
 
 Construir la imagen:
 
 ```powershell
-$Image = "tu-usuario-dockerhub/tareas-app:2.0.0"
+$Image = "tu-usuario-dockerhub/tareas-app:3.0.0"
 docker build -t $Image .
 ```
 
